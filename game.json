@@ -1,13 +1,25 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Reversi",
-  "description": "Outflank and flip your opponent's discs and finish with the most of your color in classic Reversi vs the computer or a friend. Free in your browser.",
-  "about": "Reversi is a classic strategy board game played on a green 8×8 board with discs that are black on one side and white on the other. You play Black and move first. Each move must trap one or more of your opponent's discs in a straight line between the disc you place and another of your own; every trapped disc flips to your color.\n\nThe lead can change completely in a single move, which is what makes the game so gripping. Corners can never be flipped back, so they are the most valuable squares on the board, while the squares next to them are often traps. Valid moves are marked on the board, and if a player has no move, the turn passes automatically.\n\nChallenge the computer at Easy, Medium or Hard, or play against a friend on the same device.",
-  "howToPlay": "Place a disc so that one or more of your opponent's discs lie in a straight line between it and another disc of yours; those discs flip to your color. Lines can be horizontal, vertical or diagonal. If you cannot move, your turn is skipped. When neither player can move, the one with more discs wins.",
+  "description": "Outflank and flip your rival's discs and finish with the most of your colour in classic Reversi, vs the computer, a friend on one device, or online. Free in your browser.",
+  "about": "Reversi is a classic strategy board game played on a green 8×8 board with discs that are black on one side and white on the other. Black moves first. Each move must trap one or more of your rival's discs in a straight line between the disc you place and another of your own; every trapped disc flips to your colour. Marked squares show exactly how many discs a move would flip.\n\nThe lead can change completely in a single move, which is what makes the game so gripping. Corners can never be flipped back, so they are the most valuable squares on the board, while the squares next to them are often traps. If a player has no legal move, the turn passes automatically; the game ends when neither player can move.\n\nChallenge the computer at Easy, Medium or Hard, as Black or White, play a friend on the same device, or play online with a code or a quick match — colours swap in a rematch.",
+  "howToPlay": "Place a disc so that one or more of your rival's discs lie in a straight line between it and another disc of yours; those discs flip to your colour. Lines can be horizontal, vertical or diagonal, and marked squares show how many discs would flip. If you cannot move, your turn is skipped. When neither player can move, the one with more discs wins. You can also undo, ask for a hint, or resign.",
   "controls": [
     {
-      "input": "Click / Tap",
+      "input": "Tap / Click",
       "action": "Place a disc on a marked square"
+    },
+    {
+      "input": "Arrow keys + Enter",
+      "action": "Move the cursor and place"
+    },
+    {
+      "input": "Z",
+      "action": "Undo"
+    },
+    {
+      "input": "H",
+      "action": "Hint"
     },
     {
       "input": "Esc / P",
@@ -31,7 +43,19 @@
     },
     {
       "question": "What happens if I have no valid move?",
-      "answer": "Your turn is passed and your opponent plays again. The game ends when neither player can move."
+      "answer": "Your turn is passed and your rival plays again. The game ends when neither player can move."
+    },
+    {
+      "question": "How strong is the computer?",
+      "answer": "Easy is friendly for a first game, Medium looks a few moves ahead, and Hard searches deeper with positional weights and mobility. You can play as Black or White."
+    },
+    {
+      "question": "Can I play Reversi online with a friend?",
+      "answer": "Yes. Choose Online, share the code with a friend or use quick match. The host is Black in the first game, and colours swap in a rematch."
+    },
+    {
+      "question": "Can two people play on the same device?",
+      "answer": "Yes. Choose 2 players and take turns placing discs on the same board."
     }
   ],
   "category": "Board",
@@ -40,7 +64,8 @@
     "board game",
     "strategy",
     "discs",
-    "two player"
+    "two player",
+    "multiplayer"
   ],
   "author": "PewPlay",
   "playMode": "Both",
