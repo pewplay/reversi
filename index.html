@@ -1,34 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2a1e">
   <title>Reversi</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #0b2a1e; --accent: #39c27a; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Reversi game area"></canvas>
+  <!-- Original PewPlay mark: green board corner with black and white discs, drawn as SVG. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-board" viewBox="0 0 100 100">
+        <rect x="2" y="2" width="96" height="96" rx="14" fill="#1d8550"/>
+        <path d="M26 6v88M50 6v88M74 6v88M6 26h88M6 50h88M6 74h88" stroke="rgba(0,0,0,.35)" stroke-width="2.4"/>
+        <circle cx="38" cy="38" r="10" fill="#f7f5ee" stroke="#8a8578" stroke-width="1.6"/>
+        <circle cx="38" cy="38" r="2.6" fill="#5a6b5e"/>
+        <circle cx="62" cy="38" r="10" fill="#14171a"/>
+        <circle cx="58" cy="34" r="3" fill="#5d646c"/>
+        <circle cx="38" cy="62" r="10" fill="#14171a"/>
+        <circle cx="34" cy="58" r="3" fill="#5d646c"/>
+        <circle cx="62" cy="62" r="10" fill="#f7f5ee" stroke="#8a8578" stroke-width="1.6"/>
+        <circle cx="62" cy="62" r="2.6" fill="#5a6b5e"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <div id="hud" class="hidden" aria-live="polite">
+      <span id="hud-turn" class="chip turn"></span>
+      <span id="hud-score" class="chip"></span>
+      <span id="hud-mode" class="chip"></span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <section id="stage" class="hidden" aria-label="Reversi board">
+      <p id="result" aria-live="polite"></p>
+      <div id="board-wrap">
+        <div id="board" role="group" aria-label="Squares"></div>
+      </div>
+      <div id="controls">
+        <button id="btn-undo" class="pp-btn small" type="button">Undo</button>
+        <button id="btn-hint" class="pp-btn small" type="button">Hint</button>
+        <button id="btn-resign" class="pp-btn small danger" type="button">Resign</button>
+      </div>
+    </section>
+
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-board"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Reversi</h1>
+            <p class="pp-start-lead">Trap your rival's discs between yours to flip them. Corners can never flip back — finish with the most discs.</p>
+          </div>
+        </header>
+        <div id="continue-row">
+          <button id="btn-continue" class="pp-btn hidden" type="button">Continue game</button>
+        </div>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d8550"/><path d="M40 0v90M80 0v90M120 0v90M0 30h160M0 60h160" stroke="rgba(0,0,0,.35)" stroke-width="2"/><circle cx="60" cy="45" r="13" fill="#f7f5ee" stroke="#8a8578" stroke-width="2"/><circle cx="60" cy="45" r="3.4" fill="#5a6b5e"/><circle cx="100" cy="45" r="13" fill="#14171a"/><circle cx="95" cy="40" r="4" fill="#5d646c"/><circle cx="100" cy="15" r="11" fill="#14171a"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#0b2a1e"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <h2 class="pp-mode-title">vs Computer</h2>
+            <p class="pp-mode-text">Three levels, from a friendly first game to a deep positional search.</p>
+            <div class="pp-seg" role="group" aria-label="Computer level">
+              <button class="seg-btn lvl" type="button" data-level="0">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="1">Medium</button>
+              <button class="seg-btn lvl" type="button" data-level="2">Hard</button>
+            </div>
+            <div class="pp-seg" role="group" aria-label="Your colour">
+              <button class="seg-btn col" type="button" data-color="1">● Black first</button>
+              <button class="seg-btn col" type="button" data-color="2">○ White</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d8550"/><path d="M40 0v90M80 0v90M120 0v90M0 30h160M0 60h160" stroke="rgba(0,0,0,.35)" stroke-width="2"/><circle cx="40" cy="45" r="13" fill="#14171a"/><circle cx="35" cy="40" r="4" fill="#5d646c"/><circle cx="120" cy="45" r="12" fill="#f7f5ee" stroke="#8a8578" stroke-width="2"/><circle cx="120" cy="45" r="3.2" fill="#5a6b5e"/><circle cx="24" cy="76" r="9" fill="#14171a"/><text x="24" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">1</text><rect x="127" y="67" width="18" height="18" rx="4" fill="#f7f5ee"/><text x="136" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#14171a">2</text></svg>
+            <h2 class="pp-mode-title">2 players</h2>
+            <p class="pp-mode-text">Black and White take turns on one device. Marked squares show how many discs flip.</p>
+            <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d8550"/><path d="M40 0v90M80 0v90M120 0v90M0 30h160M0 60h160" stroke="rgba(0,0,0,.35)" stroke-width="2"/><circle cx="80" cy="45" r="13" fill="#14171a"/><circle cx="75" cy="40" r="4" fill="#5d646c"/><circle cx="40" cy="15" r="10" fill="#f7f5ee" stroke="#8a8578" stroke-width="2"/><path d="M64 16a22 22 0 0 1 32 0M70 22a13 13 0 0 1 20 0" fill="none" stroke="#0b2a1e" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Online</h2>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. Colours swap in a rematch.</p>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-board"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Reversi</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script src="kit.js"></script>
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
