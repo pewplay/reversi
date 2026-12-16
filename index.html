@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b2a1e">
+  <meta name="theme-color" content="#14663d">
   <title>Reversi</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -29,17 +29,34 @@
   </svg>
 
   <main id="app">
-    <div id="hud" class="hidden" aria-live="polite">
-      <span id="hud-turn" class="chip turn"></span>
-      <span id="hud-score" class="chip"></span>
-      <span id="hud-mode" class="chip"></span>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">vs Computer</div>
+      <div class="mode-sub" id="hud-mode-sub">You are Black</div>
     </div>
 
+    <div id="scoreboard" class="hidden">
+      <div class="sb-side left">
+        <div class="sb-name"><span class="sb-disc black"></span>Black</div>
+        <div class="sb-score" id="sb-black">2</div>
+      </div>
+      <div class="sb-mid">
+        <span class="sb-rule">MOST DISCS WINS</span>
+        <span id="hud-turn" aria-live="polite"></span>
+        <span id="hud-score"></span>
+      </div>
+      <div class="sb-side right">
+        <div class="sb-name"><span class="sb-disc white"></span>White</div>
+        <div class="sb-score" id="sb-white">2</div>
+      </div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
+
     <section id="stage" class="hidden" aria-label="Reversi board">
-      <p id="result" aria-live="polite"></p>
       <div id="board-wrap">
         <div id="board" role="group" aria-label="Squares"></div>
       </div>
+      <p id="result" aria-live="polite"></p>
       <div id="controls">
         <button id="btn-undo" class="pp-btn small" type="button">Undo</button>
         <button id="btn-hint" class="pp-btn small" type="button">Hint</button>
@@ -48,6 +65,9 @@
     </section>
 
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -62,7 +82,7 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-board"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Reversi</h1>
-            <p class="pp-start-lead">Trap your rival's discs between yours to flip them. Corners can never flip back — finish with the most discs.</p>
+            <p class="pp-start-lead">Trap your rival's discs between yours to flip them. Corners can never flip back — finish with the most discs. Tap a marked square to play; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div id="continue-row">
@@ -70,7 +90,7 @@
         </div>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d8550"/><path d="M40 0v90M80 0v90M120 0v90M0 30h160M0 60h160" stroke="rgba(0,0,0,.35)" stroke-width="2"/><circle cx="60" cy="45" r="13" fill="#f7f5ee" stroke="#8a8578" stroke-width="2"/><circle cx="60" cy="45" r="3.4" fill="#5a6b5e"/><circle cx="100" cy="45" r="13" fill="#14171a"/><circle cx="95" cy="40" r="4" fill="#5d646c"/><circle cx="100" cy="15" r="11" fill="#14171a"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#0b2a1e"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d8550"/><path d="M40 0v90M80 0v90M120 0v90M0 30h160M0 60h160" stroke="rgba(0,0,0,.35)" stroke-width="2"/><circle cx="60" cy="45" r="13" fill="#f7f5ee" stroke="#8a8578" stroke-width="2"/><circle cx="60" cy="45" r="3.4" fill="#5a6b5e"/><circle cx="100" cy="45" r="13" fill="#14171a"/><circle cx="95" cy="40" r="4" fill="#5d646c"/><circle cx="100" cy="15" r="11" fill="#14171a"/><rect x="8" y="8" width="34" height="16" rx="3" fill="#0b2a1e"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
             <p class="pp-mode-text">Three levels, from a friendly first game to a deep positional search.</p>
             <div class="pp-seg" role="group" aria-label="Computer level">
@@ -93,7 +113,7 @@
           <article class="pp-mode">
             <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d8550"/><path d="M40 0v90M80 0v90M120 0v90M0 30h160M0 60h160" stroke="rgba(0,0,0,.35)" stroke-width="2"/><circle cx="80" cy="45" r="13" fill="#14171a"/><circle cx="75" cy="40" r="4" fill="#5d646c"/><circle cx="40" cy="15" r="10" fill="#f7f5ee" stroke="#8a8578" stroke-width="2"/><path d="M64 16a22 22 0 0 1 32 0M70 22a13 13 0 0 1 20 0" fill="none" stroke="#0b2a1e" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Play a friend with a code, or a quick match. Colours swap in a rematch.</p>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. Colours swap in a rematch, and your ping sits bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>
