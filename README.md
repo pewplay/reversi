@@ -6,7 +6,7 @@ Outflank and flip your rival's discs and finish with the most of your colour in 
 
 ## How to play
 
-Place a disc so that one or more of your rival's discs lie in a straight line between it and another disc of yours; those discs flip to your colour. Lines can be horizontal, vertical or diagonal, and marked squares show how many discs would flip. If you cannot move, your turn is skipped. When neither player can move, the one with more discs wins. You can also undo, ask for a hint, or resign.
+Place a disc so that one or more of your rival's discs lie in a straight line between it and another disc of yours; those discs flip to your colour. Lines can be horizontal, vertical or diagonal, and marked squares show how many discs would flip. If you cannot move, your turn is skipped. When neither player can move, the one with more discs wins. You can also undo, ask for a hint, or resign. The scoreboard at the top shows the disc count and whose turn it is; online, a small ping readout sits bottom-left. The red button top-right is fullscreen.
 
 | Input | Action |
 |---|---|
@@ -15,6 +15,7 @@ Place a disc so that one or more of your rival's discs lie in a straight line be
 | Z | Undo |
 | H | Hint |
 | Esc / P | Pause |
+| Red button (top-right) | Fullscreen on/off |
 
 ## Run it locally
 

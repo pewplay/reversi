@@ -7,6 +7,9 @@
 //  Online with the common lobby. Turn-based with no move clock, so
 //  no pewplay-net.js, no latency rule 4a and no lag-test: the host
 //  arbitrates every move and broadcasts the authoritative board.
+//  Zero-bar HUD: mode top-left, big Black/White scoreboard
+//  top-centre, red fullscreen + pause/sound top-right (also in the
+//  menu), mini ping bottom-left online only (room.netStats).
 //  Old save keys kept: reversi:mode (0 computer, 1 two players),
 //  reversi:level, reversi:stats-<level> ({w,l,d} vs Computer),
 //  reversi:muted (JSON).
@@ -179,9 +182,13 @@
   /* ENGINE END */
 
   function $(id) { return document.getElementById(id); }
-  var startEl = $('start'), stageEl = $('stage'), hudEl = $('hud'), boardEl = $('board');
+  var startEl = $('start'), stageEl = $('stage'), boardEl = $('board');
   var resultEl = $('result'), recordEl = $('record'), overlayEl = $('overlay');
-  var hudTurn = $('hud-turn'), hudScore = $('hud-score'), hudMode = $('hud-mode');
+  var hudTurn = $('hud-turn'), hudScore = $('hud-score');
+  var hudModeEl = $('hud-mode'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
+  var scoreboardEl = $('scoreboard'), sbBlack = $('sb-black'), sbWhite = $('sb-white');
+  var pingEl = $('ping'), pingMs = $('ping-ms'), btnFs = $('btn-fullscreen');
+  var pingRtt = 0, pingTimer = 0;
   var undoBtn = $('btn-undo'), hintBtn = $('btn-hint'), resignBtn = $('btn-resign');
   var continueBtn = $('btn-continue');
 
@@ -399,7 +406,12 @@
         : mode === 'cpu' ? 'Computer · ' + colorName(v.turn) + ' ' + mark(v.turn)
         : 'Rival · ' + colorName(v.turn) + ' ' + mark(v.turn);
     hudScore.textContent = '● ' + a + ' – ○ ' + w;
-    hudMode.textContent = mode === 'cpu' ? LEVELS[level] : mode === 'duo' ? '2 players' : 'Online';
+    sbBlack.textContent = a; sbWhite.textContent = w;
+    hudModeName.textContent = mode === 'cpu' ? 'vs Computer · ' + LEVELS[level]
+      : mode === 'duo' ? '2 players' : 'Online';
+    hudModeSub.textContent = mode === 'duo' ? 'Same device · Black first'
+      : 'You are ' + colorName(myColor()) + ' ' + mark(myColor());
+    syncPing();
     var canAct = playing && !v.over && mine && !localLock;
     undoBtn.disabled = !(playing && !v.over && mode !== 'online' && history.length && (mode === 'duo' || mine));
     undoBtn.classList.toggle('hidden', mode === 'online');
@@ -476,6 +488,7 @@
   resignBtn.addEventListener('click', function (e) { e.currentTarget.blur(); humanResign(); });
 
   document.addEventListener('keydown', function (e) {
+    if (e.code === 'Escape' && fsElement()) return; // Esc exits fullscreen, no pause
     if (!playing) return;
     if (e.code === 'Escape' || e.code === 'KeyP') {
       if (panelOpen) { if (mode !== 'online') hidePanel(); }
@@ -499,6 +512,16 @@
       if (cells[cur]) cells[cur].focus();
     }
   });
+
+  /* ---------- mini ping: online only, bottom-left ---------- */
+  function syncPing() {
+    var show = playing && mode === 'online' && room && pingRtt > 0;
+    pingEl.classList.toggle('hidden', !show);
+    if (show) {
+      pingMs.textContent = Math.round(pingRtt) + ' ms';
+      pingEl.className = pingRtt <= 100 ? '' : pingRtt <= 200 ? 'warn' : 'bad';
+    }
+  }
 
   /* ---------- panels / screens ---------- */
   function showPanel(eyebrow, title, text, primary, pf, secondary, sf) {
@@ -561,7 +584,8 @@
   function showStage() {
     startEl.classList.add('hidden');
     stageEl.classList.remove('hidden');
-    hudEl.classList.remove('hidden');
+    hudModeEl.classList.remove('hidden');
+    scoreboardEl.classList.remove('hidden');
     hidePanel();
   }
   function startLocal(m) {
@@ -596,7 +620,9 @@
     leaveOnline();
     playing = false; paused = false; timers = [];
     hidePanel();
-    stageEl.classList.add('hidden'); hudEl.classList.add('hidden');
+    pingRtt = 0; syncPing();
+    stageEl.classList.add('hidden');
+    hudModeEl.classList.add('hidden'); scoreboardEl.classList.add('hidden');
     startEl.classList.remove('hidden');
     updateRecord(); updateContinue();
   }
@@ -689,6 +715,7 @@
     againMe = false; againPeer = false;
     stateSeq = 0; appliedSeq = 0; G = null; waitingShown = false;
     blackSlot = 0; // host is Black in game one
+    pingRtt = 0; pingTimer = 0; syncPing();
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     showStage();
     if (r.isHost) {
@@ -765,6 +792,31 @@
     e.currentTarget.blur(); muted = !muted; store('muted', muted); syncSound();
     if (!muted) sClick();
   });
+  /* ---------- fullscreen: red button in game, also in menu ----------
+     Safari iPhone has no element fullscreen: button stays hidden.
+     If the request is refused (iframe without allowfullscreen) hide it. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   syncSegs(); syncSound(); updateRecord(); updateContinue();
 
   document.addEventListener('visibilitychange', function () {
@@ -787,6 +839,13 @@
       }
     }
     if (mode === 'online' && room && playing) {
+      pingTimer -= dt;
+      if (pingTimer <= 0) {
+        pingTimer = 2;
+        if (room.netStats) room.netStats().then(function (st) {
+          pingRtt = st && st.rtt ? st.rtt : 0; syncPing();
+        }).catch(function () { pingRtt = 0; syncPing(); });
+      }
       beatTimer -= dt;
       if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
       var v = view();
