@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Reversi",
-  "description": "Outflank and flip your rival's discs and finish with the most of your colour in classic Reversi, vs the computer, a friend, or online. Free in your browser.",
-  "about": "Reversi is a classic strategy board game played on a green 8×8 board with discs that are black on one side and white on the other. Black moves first. Each move must trap one or more of your rival's discs in a straight line between the disc you place and another of your own; every trapped disc flips to your colour. Marked squares show exactly how many discs a move would flip.\n\nThe lead can change completely in a single move, which is what makes the game so gripping. Corners can never be flipped back, so they are the most valuable squares on the board, while the squares next to them are often traps. If a player has no legal move, the turn passes automatically; the game ends when neither player can move.\n\nChallenge the computer at Easy, Medium or Hard, as Black or White, play a friend on the same device, or play online with a code or a quick match — colours swap in a rematch and your ping sits in the bottom-left corner. The big scoreboard at the top always shows the disc count and whose turn it is, and the red button in the top-right corner switches to fullscreen.",
-  "howToPlay": "Place a disc so that one or more of your rival's discs lie in a straight line between it and another disc of yours; those discs flip to your colour. Lines can be horizontal, vertical or diagonal, and marked squares show how many discs would flip. If you cannot move, your turn is skipped. When neither player can move, the one with more discs wins. You can also undo, ask for a hint, or resign. The red button top-right is fullscreen.",
+  "seoTitle": "Reversi: Free Online Board Game, 2 Player or CPU",
+  "description": "Reversi is a free online board game: outflank and flip discs on an 8x8 board against the computer, a friend on one device or a rival online.",
+  "about": "Reversi is a classic strategy board game played on a green 8×8 board with discs that are black on one side and white on the other. Black moves first. Each move must trap one or more of your rival's discs in a straight line between the disc you place and another of your own; every trapped disc flips to your colour. Marked squares show exactly how many discs a move would flip.\n\nThe lead can change completely in a single move, which is what makes the game so gripping. Corners can never be flipped back, so they are the most valuable squares on the board, while the squares next to them are often traps. If a player has no legal move, the turn passes automatically; the game ends when neither player can move.\n\nChallenge the computer at Easy, Medium or Hard, as Black or White, play a friend on the same device, or play online with a code or a quick match — colours swap in a rematch. The big scoreboard at the top always shows the disc count and whose turn it is.",
+  "howToPlay": "The goal of Reversi is to own more discs than your rival when the game ends. Black moves first on an 8×8 board. Place a disc so that one or more opposing discs are trapped in a straight line between it and another of yours. Lines can be horizontal, vertical or diagonal, and trapped discs flip to your colour. Marked squares show how many would flip.\n\nIf you have no legal move, your turn is skipped. The game ends when neither player can move, and the higher disc count wins. Corners can never be flipped back, so they are very valuable. You can undo, ask for a hint or resign. Play the computer at Easy, Medium or Hard, a local friend or an online opponent.",
   "controls": [
     {
       "input": "Tap / Click",
@@ -38,6 +39,10 @@
   ],
   "faq": [
     {
+      "question": "How do you win at Reversi?",
+      "answer": "Have the most discs of your colour once neither side can move. Corners help greatly because they cannot be flipped, while squares next to them are often traps."
+    },
+    {
       "question": "Is Reversi free to play?",
       "answer": "Yes. Reversi is free and runs in your browser, with no download or sign-up."
     },
@@ -55,7 +60,7 @@
     },
     {
       "question": "Can I play Reversi online with a friend?",
-      "answer": "Yes. Choose Online, share the code with a friend or use quick match. The host is Black in the first game, colours swap in a rematch, and a small ping readout sits in the bottom-left corner while you play."
+      "answer": "Yes. Choose Online, share the code with a friend or use quick match. The host is Black in the first game, and colours swap in a rematch."
     },
     {
       "question": "Can two people play on the same device?",
